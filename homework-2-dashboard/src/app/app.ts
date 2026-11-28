@@ -15,20 +15,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class App {
   svc = inject(Devices);
-  devices = toSignal(this.svc.getDevices(), {initialValue: []});
+  devices = this.svc.devices;
   devices_count = computed(() => this.devices()?.length )
   protected readonly title = signal('ble-demo');
 
   togglePlay(event: Event) {
-    if ( this.svc.settings().device_count < 1 ) return;
-
-    this.svc.settings.update( state =>({...state, can_play: !state.can_play }));
-    if ( event.target instanceof HTMLButtonElement ) {
-      const target = event.target;
-      target.disabled = true;
-      setTimeout(() => {
-        target.disabled = false;
-      }, 1000);
+    this.svc.togglePlay();
+    if (event.target instanceof HTMLButtonElement ) {
+      event.target.disabled = true;
     }
   }
 }

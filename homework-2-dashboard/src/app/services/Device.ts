@@ -142,13 +142,14 @@ export class Device {
 		while ( true ) {
 			const next = yield;
 			this._syncing.set(true);
-			for ( const [key, value] of Object.entries(next) )
+			for ( const [key, value] of Object.entries(next) as Array<[keyof DeviceState, any]> ) {
+				// non aggiornare se lo stato è quello cachato
+				// if ( this.state()[key] === value ) continue;
 				await this._serializers.get(key as keyof DeviceState)?.write(value)
-			// todo: why this fucker update state?
-			
 					.catch( error => {
 						console.error({error, key, value })
 					});
+			}			
 			this._syncing.set(false);
 		}
 	}
