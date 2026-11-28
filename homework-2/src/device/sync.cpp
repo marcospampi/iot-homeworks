@@ -12,7 +12,7 @@ class SyncState : public DeviceState {
         }
 
         void loop() override {
-            if(BLEInterfaceService::can_play() == false){
+            if(settings.can_play == false){
                 set_state(DEVICE_CONFIG);
                 return;
             }

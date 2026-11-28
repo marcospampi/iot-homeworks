@@ -11,4 +11,6 @@ extern struct Settings {
     // master only
     int device_count;
     int group_count;
+
+    bool can_play;
 } settings;

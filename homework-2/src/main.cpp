@@ -32,6 +32,7 @@ void loop() {
     display->printf("group_id: %d\n", settings.group_id);
     display->printf("device_count: %d\n", settings.device_count);
     display->printf("group_count: %d\n", settings.group_count);
+    display->printf("can_play: %d\n", settings.can_play);
     display->display();
   }
 

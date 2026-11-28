@@ -60,6 +60,10 @@ class CharacteristicCallbacks : public BLECharacteristicCallbacks {
         else if ( c == group_count_characteristic) {
             settings.group_count = value;            
         }
+        else if ( c == can_play_characteristic) {
+            settings.can_play= value;            
+        }
+
     }
 } characteristic_callback;
 
@@ -132,9 +136,6 @@ void BLEInterfaceService::init() {
     BLEDevice::startAdvertising();
 }
 
-bool BLEInterfaceService::can_play() {
-    return (can_play_characteristic->getValue() == "1");
-}
 
 void BLEInterfaceService::notify_semaphore_state(const char *val) {
     semaphore_state_characteristic->setValue((const uint8_t *) val, strlen(val));

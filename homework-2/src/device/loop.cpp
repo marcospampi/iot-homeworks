@@ -10,7 +10,7 @@ class LoopState : public DeviceState {
 
         bool accept() {
             // did a BLE message tell us to go back to CONFIG state?
-            if(BLEInterfaceService::can_play() == false) {
+            if(settings.can_play == false) {
                 set_state(DEVICE_CONFIG);
                 return false;
             }
