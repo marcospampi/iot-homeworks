@@ -6,4 +6,10 @@
 	themes: emerald --default, dracula --prefersdark;
 }
 
-;
+@theme {
+	--animate-blinking: blinking 1s step-end infinite;
+
+	@keyframes blinking {
+		50% { filter: brightness(10%) }
+	}
+}

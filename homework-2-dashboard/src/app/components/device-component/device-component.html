@@ -1,0 +1,40 @@
+<li class="list-row">
+
+	<div class="text-4xl font-thin opacity-30 tabular-nums">
+		@let id_text = state().peer_id.toString().padStart(2,'0');
+		{{id_text}}
+	</div>
+	<div class="flex flex-col justify-center">
+		@switch(state().semaphore_state ) {
+		@case('green') {<div class="size-8 rounded-full bg-green-500"></div>}
+		@case('yellow') {<div class="size-8 rounded-full bg-yellow-500"></div>}
+		@case('red') {<div class="size-8 rounded-full bg-red-500"></div>}
+		@case('blinking') {<div class="size-8 rounded-full bg-yellow-500 animate-[blinking_2s_step-end_infinite]">
+		</div>}
+		}
+	</div>
+	<div>
+		<div class="badge badge-accent">{{state().device_state}}</div>
+	</div>
+	<div class="list-col-grow">
+		<div>{{device().name}} @if(state().is_master ) { <span class="badge badge-primary badge-xs">Master</span> } </div>
+		<div class="text-xs font-semibold opacity-60">{{device().id}}</div>
+	</div>
+	<div>
+		<label class="select">
+			<span class="label">Gruppo</span>
+			<select [value]="state().group_id" (change)="updateGroupId($event)" class="min-w-16">
+				@for(group of groups(); track group) {
+					<option [value]="group">{{group + 1}}</option>
+
+				}
+			</select>
+
+		</label>
+	</div>
+	<span class="size-8">
+		@if(device().syncing()) {
+			<span class="loading loading-spinner loading-xl "></span>
+		}
+	</span>
+</li>
