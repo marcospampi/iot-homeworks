@@ -3,10 +3,12 @@
 #include "zigbee-service.h"
 #include "semaphore.h"
 #include "settings.h"
+#include "timer.h"
 
 class LoopState : public DeviceState {
     private:
         int group_counter = 0;
+        Timer timer;
 
         bool accept() {
             // did a BLE message tell us to go back to CONFIG state?
@@ -27,7 +29,7 @@ class LoopState : public DeviceState {
 
         void loop_master() {
             // every so often, increment group counter
-            if(IoTBoard::runEvery(SEMAPHORE_LOOP_TIME, 2)) {
+            if(timer()) {
                 ZigBeeService::send(MESSAGE_GO, group_counter);
                 if(group_counter == settings.group_id)
                     SemaphoreState::set_state(SEMAPHORE_GREEN);
@@ -42,6 +44,7 @@ class LoopState : public DeviceState {
         }
     public:
         void enter() override {
+            timer.reset(SEMAPHORE_LOOP_TIME,true);
             BLEInterfaceService::notify_device_state("loop");
 
             SemaphoreState::set_state(SEMAPHORE_RED);

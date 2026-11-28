@@ -3,6 +3,7 @@
 #include "semaphore.h"
 #include <iot_board.h>
 #include "settings.h"
+#include "display.h"
 
 
 class ConfigState : public DeviceState {
@@ -12,6 +13,11 @@ class ConfigState : public DeviceState {
             BLEInterfaceService::notify_device_state("config");
         }
         void loop() override {
+            if(settings.is_master)
+                DisplayUtils::showMessage("Master","CONFIG",0,22);
+            else
+                DisplayUtils::writeText("CONFIG",22,16,2,true,true);
+
             if(settings.can_play) {
                 set_state(DEVICE_SYNC);
             }
