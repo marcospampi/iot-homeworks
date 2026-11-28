@@ -1,8 +1,12 @@
 #include <iot_board.h>
-
+#include "ble-service.h"
 #include "semaphore.h"
 
 class RedState : public SemaphoreState {
+    protected:
+        void enter() {
+            BLEInterfaceService::notify_semaphore_state("red");
+        }
     public:
         void loop() override {
             digitalWrite(LED_RED,    HIGH);

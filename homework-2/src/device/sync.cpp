@@ -9,6 +9,10 @@ class SyncState : public DeviceState {
         void enter() override {
             BLEInterfaceService::notify_device_state("sync");
             SemaphoreState::set_state(SEMAPHORE_BLINKING);
+
+            ZigBeeService::set_pan_id(settings.pan_id);
+            ZigBeeService::set_peer_id(settings.peer_id);
+            ZigBeeService::set_channel(17);
         }
 
         void loop() override {

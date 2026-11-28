@@ -21,4 +21,9 @@ class ZigBeeService {
         static void send_heartbeat();
 
         static bool should_go_up();
+
+        static int count_rx();
+        static int count_tx();
+
+        static void recv();
 };
