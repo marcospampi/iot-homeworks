@@ -7,7 +7,7 @@
 class SyncState : public DeviceState {
     public:
         void enter() override {
-            Serial.println("Sono in");
+            BLEInterfaceService::notify_device_state("sync");
             SemaphoreState::set_state(SEMAPHORE_BLINKING);
         }
 

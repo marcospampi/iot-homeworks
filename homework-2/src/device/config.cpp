@@ -7,6 +7,9 @@
 
 class ConfigState : public DeviceState {
     public:
+        void enter() override {
+            BLEInterfaceService::notify_device_state("config");
+        }
         void loop() override {
             if(BLEInterfaceService::can_play()) {
                 set_state(DEVICE_SYNC);

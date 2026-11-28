@@ -42,6 +42,8 @@ class LoopState : public DeviceState {
         }
     public:
         void enter() override {
+            BLEInterfaceService::notify_device_state("loop");
+
             SemaphoreState::set_state(SEMAPHORE_RED);
             group_counter = 0;
         }
