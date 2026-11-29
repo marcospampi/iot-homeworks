@@ -1,6 +1,8 @@
 #include "zigbee-service.h"
 #include "settings.h"
 #include "timer.h"
+#include "task.h"
+#include "queue.h"
 
 #include <iot_board.h>
 
@@ -15,13 +17,19 @@ struct Message {
     uint8_t data;
 };
 
+struct MessageQueueItem{
+    Message msg;
+    int id;
+};
+
+QueueHandle_t message_queue;
+
 Timer hearbeat_timer;
 
 static volatile int last_up_direction = -1;
 static volatile bool up_fresh = false;
-static volatile int _count_rx = 0;
-static volatile int _count_tx = 0;
-
+static int _count_rx = 0;
+static int _count_tx = 0;
 
 // keep track of last time we heard from devices
 //
@@ -48,8 +56,12 @@ void on_zigbee_receive(rx_info_t *packet) {
         up_fresh = true;
     }
 
-
-    int now = timestamp[from - ID_OFFSET] = millis();
+    if(settings.is_master){
+        timestamp[from - ID_OFFSET] = millis();
+    }
+    else{
+        timestamp[0] = millis();
+    }
     //Serial.printf("timestamp[%d - %d] = millis() = %d;\n", from, ID_OFFSET, now);
 
 }
@@ -60,9 +72,15 @@ void ZigBeeService::recv() {
     }
 }
 
+static void send_packet_task(void*);
+
 void ZigBeeService::init() {
     //zigbee->onReceiveCallback(on_zigbee_receive);
     hearbeat_timer.reset(1000/HEARTBEAT_FREQUENCY,true);
+    if(message_queue == NULL){      //creo la coda di messaggi se non é ancora stata creata
+        message_queue = xQueueCreate(MAX_PEERS, sizeof(MessageQueueItem));
+        xTaskCreatePinnedToCore(send_packet_task, "send_packet_task", 4096, NULL, 2, NULL,ARDUINO_RUNNING_CORE);
+    }
 }
 
 void ZigBeeService::set_pan_id(int id) {
@@ -78,47 +96,59 @@ void ZigBeeService::set_channel(int channel) {
 }
 
 bool ZigBeeService::all_heartbeats_ok() {
-    int expected_count = settings.is_master ? settings.device_count : 1;
 
     int curr_time = millis();
-    //Serial.printf("int cur_time = %d;\n", curr_time);
-    for(int i = settings.is_master ? ID_OFFSET : 0; i < expected_count; ++i) {
-        //Serial.printf("\ti = %d;\n", i);
-        //Serial.printf("\t(%d - (timestamp[%d - %d] = %d) = %d) > %d ;\n", curr_time,i, 0, timestamp[i ], curr_time - timestamp[i], HEARTBEAT_TRESHOLD);
 
-        if (curr_time - timestamp[i] > HEARTBEAT_TRESHOLD)
-            return false;
+    if(settings.is_master){                                    //controllo tutti gli slaves
+        for(int i = 0; i<settings.device_count; i++){
+                                                               //se sono il master skippo il controllo su me stesso
+            if(i == settings.peer_id - ID_OFFSET){
+                continue;
+            }
+
+            if(curr_time - timestamp[i] > HEARTBEAT_TRESHOLD){
+                return false;
+            }
+        }
+        return true;
     }
-    return true;
+    else{                                                      //controllo il master
+        return (curr_time - timestamp[0] < HEARTBEAT_TRESHOLD);
+    }
 }
 
-// TODO create a message queue
-static void send_packet(int id, struct Message *msg) {
-    _count_tx++;
+static void send_packet(int id, uint8_t msgtype, uint8_t data) {
+    MessageQueueItem item;
 
-    zigbee->startPacket();
-    zigbee->writeBytes((uint8_t *)msg, sizeof(struct Message));
-    zigbee->sendPacket(id, true);
+    item.id = id;
+    item.msg.msgtype = msgtype;
+    item.msg.data = data;
 
-    // TODO
-    // start_time = millis()
-    // while( !transmissionDone && (millis() - start_time < timeout))
-    //     ...
-    // return transmissionDone
-    // return true;
+    xQueueSendToBack(message_queue, &item, pdMS_TO_TICKS(100));
+}
+
+static void send_packet_task(void*){
+    MessageQueueItem item;
+
+    for(;;){
+        if (xQueueReceive(message_queue, &item, portMAX_DELAY) == pdPASS){
+            zigbee->startPacket();
+            zigbee->writeBytes((uint8_t *)&item.msg, sizeof(struct Message));
+            zigbee->sendPacket(item.id, true);
+        }
+    }
 }
 
 void ZigBeeService::send(uint8_t msgtype, uint8_t data) {
-    struct Message msg = { msgtype, data };
 
     if(settings.is_master) {
         // send to all slaves
         for(int i = 1; i < settings.device_count; i++) {
-            send_packet(ID_OFFSET + i, &msg);
+            send_packet(ID_OFFSET + i, msgtype, data);
         }
     } else {
         // send only to master
-        send_packet(ID_OFFSET, &msg);
+        send_packet(ID_OFFSET, msgtype, data);
     }
 }
 
