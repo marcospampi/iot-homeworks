@@ -1,7 +1,16 @@
 import { OnDestroy, Signal, signal, WritableSignal } from "@angular/core";
 import { concatMap, Subject, Subscriber, Subscription } from "rxjs";
 
-export type DeviceState = {
+export type Settings = {
+	pan_id: number;
+	device_count: number;
+	group_count: number;
+	green_time: number;
+	yellow_time: number;
+	red_time: number;
+	can_play: boolean;
+}
+export type DeviceState = Settings & {
 	pan_id: number;
 	peer_id: number;
 	is_master: boolean;
@@ -14,15 +23,6 @@ export type DeviceState = {
 };
 
 
-export type Settings = {
-	device_count: number;
-	group_count: number;
-	pan_id: number;
-	green_time: number;
-	yellow_time: number;
-	red_time: number;
-	can_play: boolean;
-}
 
 
 export class Device {
@@ -58,7 +58,10 @@ export class Device {
 			group_count: 0,
 			can_play: false,
 			semaphore_state: 'blinking',
-			device_state: 'config'
+			device_state: 'config',
+			red_time: 1,
+			yellow_time: 1,
+			green_time: 1
 		});
 
 
@@ -257,5 +260,17 @@ export const uuid_to_property: Record<string, BleMapping> = {
 	"74a30de4-67f1-4219-a13f-274decaae974": {
 		name: 'device_state',
 		serializer: c => new StringIO(c)
+	},
+	"e09b9132-b4fa-4211-9bc9-59b257a5b585" : {
+		name: "red_time",
+		serializer: c => new IntegerIO(c)
+	},
+	"8ee0c6b3-8269-472c-a736-83c32b6f499c" : {
+		name: "yellow_time",
+		serializer: c => new IntegerIO(c)
+	},
+	"89e58fc3-60ef-49f7-8428-7dc5edb5f807" : {
+		name: "green_time",
+		serializer: c => new IntegerIO(c)
 	}
 };
