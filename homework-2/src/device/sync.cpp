@@ -3,6 +3,7 @@
 #include "zigbee-service.h"
 #include "ble-service.h"
 #include "settings.h"
+#include "display.h"
 
 class SyncState : public DeviceState {
     public:
@@ -20,6 +21,11 @@ class SyncState : public DeviceState {
                 set_state(DEVICE_CONFIG);
                 return;
             }
+
+            if(settings.is_master)
+                DisplayUtils::showMessage("Master","SYNC",0,22);
+            else
+                DisplayUtils::writeText("SYNC",22,16,2,true,true);
 
             ZigBeeService::send_heartbeat();
             if(ZigBeeService::all_heartbeats_ok()){
