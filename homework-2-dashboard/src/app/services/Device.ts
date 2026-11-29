@@ -171,11 +171,25 @@ class IntegerIO implements CharacteristicSerializationUtil<number> {
 
 	write(value: number ) {	
 		this.tmp_buf.setUint32(0, value, true);
-		console.log({value, buf: this.tmp_buf})
 		return this.characteristic.writeValue(this.tmp_buf);
 	}
 	read(buf?: DataView<ArrayBufferLike>): Promise<number> {
 		if ( buf ) return Promise.resolve(buf.getUint32(0))
+		else return this.characteristic.readValue().then( result => this.read(result) );
+
+	}
+}
+
+class MillisecondsIO implements CharacteristicSerializationUtil<number> {
+	private tmp_buf = new DataView(new ArrayBuffer(4));
+	constructor( private characteristic: BluetoothRemoteGATTCharacteristic) {}
+
+	write(value: number ) {	
+		this.tmp_buf.setUint32(0, Math.ceil(value * 1000), true);
+		return this.characteristic.writeValue(this.tmp_buf);
+	}
+	read(buf?: DataView<ArrayBufferLike>): Promise<number> {
+		if ( buf ) return Promise.resolve(buf.getUint32(0) / 1000 )
 		else return this.characteristic.readValue().then( result => this.read(result) );
 
 	}
@@ -263,14 +277,14 @@ export const uuid_to_property: Record<string, BleMapping> = {
 	},
 	"e09b9132-b4fa-4211-9bc9-59b257a5b585" : {
 		name: "red_time",
-		serializer: c => new IntegerIO(c)
+		serializer: c => new MillisecondsIO(c)
 	},
 	"8ee0c6b3-8269-472c-a736-83c32b6f499c" : {
 		name: "yellow_time",
-		serializer: c => new IntegerIO(c)
+		serializer: c => new MillisecondsIO(c)
 	},
 	"89e58fc3-60ef-49f7-8428-7dc5edb5f807" : {
 		name: "green_time",
-		serializer: c => new IntegerIO(c)
+		serializer: c => new MillisecondsIO(c)
 	}
 };
