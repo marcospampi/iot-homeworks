@@ -1,10 +1,11 @@
 #pragma once
 
 #include <iot_board.h>
+#include "settings.h"
 
-#define SEMAPHORE_RED_TIME    1000
-#define SEMAPHORE_YELLOW_TIME 1000
-#define SEMAPHORE_GREEN_TIME  1000
+#define SEMAPHORE_RED_TIME    settings.red_time
+#define SEMAPHORE_YELLOW_TIME settings.yellow_time
+#define SEMAPHORE_GREEN_TIME  settings.green_time
 #define SEMAPHORE_LOOP_TIME (SEMAPHORE_RED_TIME + SEMAPHORE_YELLOW_TIME + SEMAPHORE_GREEN_TIME)
 
 class SemaphoreState {

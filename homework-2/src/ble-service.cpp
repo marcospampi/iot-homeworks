@@ -32,7 +32,15 @@ static BLECharacteristic *semaphore_state_characteristic;
 
 #define DEVICE_STATE_UUID "74a30de4-67f1-4219-a13f-274decaae974"
 static BLECharacteristic *device_state_characteristic;
-//"a2df5f59-14da-4ccf-8253-6983626699d1"
+
+#define RED_TIME_UUID "e09b9132-b4fa-4211-9bc9-59b257a5b585"
+static BLECharacteristic *red_time_characteristic;
+
+#define YELLOW_TIME_UUID "8ee0c6b3-8269-472c-a736-83c32b6f499c"
+static BLECharacteristic *yellow_time_characteristic;
+
+#define GREEN_TIME_UUID "89e58fc3-60ef-49f7-8428-7dc5edb5f807"
+static BLECharacteristic *green_time_characteristic;
 
 class CharacteristicCallbacks : public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *c) {
@@ -58,10 +66,19 @@ class CharacteristicCallbacks : public BLECharacteristicCallbacks {
             settings.device_count = value;
         }
         else if ( c == group_count_characteristic) {
-            settings.group_count = value;            
+            settings.group_count = value;
         }
         else if ( c == can_play_characteristic) {
-            settings.can_play= value;            
+            settings.can_play = value;
+        }
+        else if( c == red_time_characteristic){
+            settings.red_time = value;
+        }
+        else if( c == yellow_time_characteristic){
+            settings.yellow_time = value;
+        }
+        else if( c == green_time_characteristic){
+            settings.green_time = value;
         }
 
     }
@@ -126,6 +143,24 @@ void BLEInterfaceService::init() {
         BLECharacteristic::PROPERTY_NOTIFY);
     device_state_characteristic->setValue("config");
     device_state_characteristic->setCallbacks(&characteristic_callback);
+
+    red_time_characteristic = service->createCharacteristic(RED_TIME_UUID,
+        BLECharacteristic::PROPERTY_READ |
+        BLECharacteristic::PROPERTY_WRITE);
+    red_time_characteristic->setValue(settings.red_time);
+    red_time_characteristic->setCallbacks(&characteristic_callback);
+
+    yellow_time_characteristic = service->createCharacteristic(YELLOW_TIME_UUID,
+        BLECharacteristic::PROPERTY_READ |
+        BLECharacteristic::PROPERTY_WRITE);
+    yellow_time_characteristic->setValue(settings.yellow_time);
+    yellow_time_characteristic->setCallbacks(&characteristic_callback);
+
+    green_time_characteristic = service->createCharacteristic(GREEN_TIME_UUID,
+        BLECharacteristic::PROPERTY_READ |
+        BLECharacteristic::PROPERTY_WRITE);
+    green_time_characteristic->setValue(settings.green_time);
+    green_time_characteristic->setCallbacks(&characteristic_callback);
 
     service->start();
     server->start();

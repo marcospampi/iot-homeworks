@@ -11,7 +11,7 @@ class YellowState : public SemaphoreState {
 
     protected:
         void enter() {
-            BLEInterfaceService::notify_semaphore_state("blinking");
+            BLEInterfaceService::notify_semaphore_state("yellow");
             timer.reset(SEMAPHORE_YELLOW_TIME);
         }
     public:

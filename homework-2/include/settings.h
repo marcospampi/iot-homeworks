@@ -13,4 +13,8 @@ extern struct Settings {
     int group_count;
 
     bool can_play;
+
+    int red_time = 1000;
+    int yellow_time = 1000;
+    int green_time = 1000;
 } settings;
