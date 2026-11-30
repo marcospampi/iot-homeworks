@@ -1,6 +1,6 @@
-import { computed, inject, OnDestroy, Service, signal, Signal } from '@angular/core';
-import { Device, DeviceState, Settings, uuid_to_property } from './Device';
-import { BehaviorSubject, firstValueFrom, Observable, Subscription } from 'rxjs';
+import { computed, OnDestroy, Service, signal } from '@angular/core';
+import { Device, Settings,  } from './device';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 const UUID_BLE_SERVICE = 'e98ba5b6-9702-45ca-94e6-8707e05959e9';
@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
 	can_play: false,
 };
 @Service()
-export class Devices implements OnDestroy {
+export class DevicesService implements OnDestroy {
 	private counter = 1;
 	private devices_map = new Map<string, Device>();
 

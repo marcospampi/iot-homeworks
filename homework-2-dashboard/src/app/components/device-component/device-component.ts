@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { Device } from '../../services/Device';
+import { Device } from '../../services/device';
 
 @Component({
   imports: [],

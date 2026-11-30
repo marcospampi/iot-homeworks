@@ -2,8 +2,16 @@
 	<section class="">
 		<label class="fieldset">
 			<legend class="fieldset-legend">802.15.4 Pan ID</legend>
-			<input [formField]="form.pan_id" type="number" class="input" placeholder="802.15.4 Pan ID" />
+			<input [formField]="form.pan_id" type="text" class="input" placeholder="802.15.4 Pan ID" />
 			<p class="label">Imposta identificativo rete Pan 802.15.4</p>
+			@for( error of form.pan_id().errorSummary(); track error.kind ) {
+				@switch (error.kind) {
+			
+					@case('invalid-value') {
+						<p class="alert alert-error alert-soft text-xs">{{error.message}}</p>
+					}
+				}
+			}
 		</label>
 		<div class="grid grid-cols-5"></div>
 		<label class="fieldset">
