@@ -25,7 +25,7 @@ class GreenState : public SemaphoreState {
             if(settings.is_master)
                 DisplayUtils::setHeader("Master");
 
-            DisplayUtils::drawProgressBar(timer.elapsed(),SEMAPHORE_GREEN_TIME);
+            DisplayUtils::drawProgressBar(timer.elapsed(),timer.getInterval());
             DisplayUtils::writeCountdown("SGASA BRO",((timer.remaining()+1000)/1000),false,10);
 
             if(timer())

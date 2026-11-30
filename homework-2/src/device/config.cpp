@@ -11,6 +11,7 @@ class ConfigState : public DeviceState {
         void enter() override {
             SemaphoreState::set_state(SEMAPHORE_BLINKING);
             BLEInterfaceService::notify_device_state("config");
+            settings.rounds = 0;
         }
         void loop() override {
             if(settings.is_master)

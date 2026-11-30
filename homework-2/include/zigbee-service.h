@@ -4,7 +4,7 @@
 
 enum MessageType {
     MESSAGE_HEARTBEAT, // heatbeat di client e server
-    MESSAGE_GO         // comando accendere i semafori
+    MESSAGE_GO,        // comando accendere i semafori
 };
 
 class ZigBeeService {

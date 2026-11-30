@@ -3,6 +3,7 @@
 #include "timer.h"
 #include "task.h"
 #include "queue.h"
+#include "device.h"
 
 #include <iot_board.h>
 

@@ -17,4 +17,6 @@ extern struct Settings {
     int red_time = 1000;
     int yellow_time = 1000;
     int green_time = 1000;
+
+    int rounds = 0;         // serve a sincronizzare i tempi di attesa quando siamo in rosso
 } settings;

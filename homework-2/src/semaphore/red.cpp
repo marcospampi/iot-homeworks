@@ -12,7 +12,13 @@ class RedState : public SemaphoreState {
     protected:
         void enter() {
             BLEInterfaceService::notify_semaphore_state("red");
-            timer.reset(SEMAPHORE_LOOP_TIME);
+            if(settings.rounds == 0){
+                timer.reset(SEMAPHORE_LOOP_TIME * (settings.group_id + 1));
+            }
+            else{
+                timer.reset(SEMAPHORE_LOOP_TIME * (settings.group_count - 1));
+            }
+            settings.rounds++;
         }
     public:
         void loop() override {
@@ -25,7 +31,7 @@ class RedState : public SemaphoreState {
             if(settings.is_master)
                 DisplayUtils::setHeader("Master");
 
-            DisplayUtils::drawProgressBar(timer.elapsed(),SEMAPHORE_LOOP_TIME);
+            DisplayUtils::drawProgressBar(timer.elapsed(),timer.getInterval());
             DisplayUtils::writeCountdown("FERMATI",((timer.remaining()+1000)/1000),false,22);
         }
 };

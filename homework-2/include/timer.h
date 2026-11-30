@@ -16,4 +16,5 @@ public:
     int elapsed() const;                                        //quanto tempo é passato
     int remaining() const;                                      //quanto tempo resta al timer
     bool operator()();
+    int getInterval() const;
 };

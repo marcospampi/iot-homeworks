@@ -14,6 +14,8 @@ class SyncState : public DeviceState {
             ZigBeeService::set_pan_id(settings.pan_id);
             ZigBeeService::set_peer_id(settings.peer_id);
             ZigBeeService::set_channel(17);
+
+            settings.rounds = 0;
         }
 
         void loop() override {
@@ -25,9 +27,12 @@ class SyncState : public DeviceState {
             if(settings.is_master)
                 DisplayUtils::showMessage("Master","SYNC",0,22);
             else
-                DisplayUtils::writeText("SYNC",22,16,2,true,true);
+                DisplayUtils::writeText("SYNC",25,16,2,true,true);
 
-            ZigBeeService::send_heartbeat();
+            if(!settings.is_master){
+                ZigBeeService::send_heartbeat();
+            }
+
             if(ZigBeeService::all_heartbeats_ok()){
                 set_state(DEVICE_LOOP);
             }

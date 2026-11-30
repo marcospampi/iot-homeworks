@@ -35,3 +35,7 @@ Timer::Timer(){
     interval = 0;
     previous_millis = 0;
 }
+
+int Timer::getInterval() const{
+    return interval;
+}

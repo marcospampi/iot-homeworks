@@ -25,7 +25,7 @@ class YellowState : public SemaphoreState {
             if(settings.is_master)
                 DisplayUtils::setHeader("Master");
 
-            DisplayUtils::drawProgressBar(timer.elapsed(),SEMAPHORE_YELLOW_TIME);
+            DisplayUtils::drawProgressBar(timer.elapsed(),timer.getInterval());
             DisplayUtils::writeCountdown("RALLENTA",((timer.remaining()+1000)/1000),false,16);
 
             if(timer())
